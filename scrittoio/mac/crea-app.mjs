@@ -4,15 +4,16 @@ import os from 'node:os';
 import path from 'node:path';
 
 /**
- * Builds Scrittoio.app and installs it in ~/Applications (ADR 0026).
+ * Builds Scrittoio.app and installs it in /Applications (ADR 0026).
  *
  * The app remembers where this checkout is and which Node runs it, so after
  * moving the repository or changing Node, run `pnpm scrittoio:app` again.
  */
 const root = path.resolve(import.meta.dirname, '..', '..');
 const here = import.meta.dirname;
-const applications = path.join(os.homedir(), 'Applications');
-const app = path.join(applications, 'Scrittoio.app');
+const app = path.join('/Applications', 'Scrittoio.app');
+// Older builds went to ~/Applications: remove that copy so only one app is left.
+const oldApp = path.join(os.homedir(), 'Applications', 'Scrittoio.app');
 const contents = path.join(app, 'Contents');
 const port = Number(process.env.SCRITTOIO_PORT ?? 4322);
 
@@ -50,6 +51,7 @@ ${body}
 const work = await mkdtemp(path.join(os.tmpdir(), 'scrittoio-app-'));
 try {
   await rm(app, { recursive: true, force: true });
+  await rm(oldApp, { recursive: true, force: true });
   await mkdir(path.join(contents, 'MacOS'), { recursive: true });
   await mkdir(path.join(contents, 'Resources'), { recursive: true });
 
